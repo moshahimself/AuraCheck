@@ -1,0 +1,4 @@
+aura
+*.exe
+__pycache__/
+*.log

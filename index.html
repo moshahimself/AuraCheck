@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AuraCheck • Campus edition</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101018;color:#faf9ff;font:16px system-ui}main{max-width:970px;margin:6vh auto;padding:20px}small{color:#c1b6ff;letter-spacing:2px;font-weight:bold}h1{font-size:clamp(44px,9vw,88px);letter-spacing:-.07em;margin:10px 0}p{color:#c1bfd0}form{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;margin-top:30px}section,aside{background:#1c1c29;border:1px solid #363547;border-radius:22px;padding:24px}label{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #323240}b{margin-left:auto;color:#bafa85}input,button{font:inherit;border:0;border-radius:10px;padding:12px}input{width:75px;background:#303045;color:white}button{width:100%;margin-top:20px;background:#c4ff80;font-weight:bold;cursor:pointer}aside{background:radial-gradient(circle at 50% 34%,#7545c6,transparent 58%),#211936;text-align:center;display:grid;align-content:center}strong{font-size:64px;letter-spacing:-3px}progress{width:100%;accent-color:#c4ff80}h2{margin:4px 0 20px} @media(max-width:700px){form{grid-template-columns:1fr}section{padding:14px}body{font-size:14px}}
+</style>
+<main><small>CAMPUS EDITION / 01</small><h1>AuraCheck</h1>
+<p>How did your week go? Count each event from 0 to 100. You start with 1,000 aura and need 1,000 to pass. Just for fun.</p>
+<form><section id="fields"><button>Check my aura ↗</button></section>
+<aside aria-live="polite"><small id="status">YOUR AURA</small><strong id="score">—</strong><h2 id="rank">Ready?</h2>
+<progress max="6000" value="0" aria-label="Progress to Final Boss"></progress><p id="hint">6,000 unlocks Final Boss.</p></aside></form>
+<p>Awkward moments include waving back at someone who was waving at the person behind you. That extra −1 is for the eye contact.</p></main>
+<script>
+const el=id=>document.getElementById(id);
+const labels=['Early submissions','Friends invited out','Dates planned','Workouts','Every €5 saved','Awkward moments'];
+labels.forEach((name,i)=>{
+ const label=document.createElement('label');
+ label.innerHTML=name+'<b>'+['+150','+75','+100','+50','+25','−101'][i]+'</b><input type="number" required min="0" max="100" value="0">';
+ el('fields').insertBefore(label,document.querySelector('button'));
+});
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault();
+ try{
+ const r=await fetch('/score',{method:'POST',body:Array.from(document.querySelectorAll('input'),x=>x.valueAsNumber).join(',')});
+ if(!r.ok) throw Error();
+ const data=await r.json();
+ for(const key of ['score','rank','status']) el(key).textContent=data[key];
+ document.querySelector('progress').value=Math.max(0,data.score);
+ el('hint').textContent=data.next?data.gap+' more aura for '+data.next+'.':'Top rank unlocked!';
+ }catch{el('hint').textContent='Check your inputs and make sure the server is running.'}
+};
+</script></html>
